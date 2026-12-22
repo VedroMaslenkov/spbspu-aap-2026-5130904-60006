@@ -11,7 +11,7 @@ public:
 
   double getArea() const override;
   rectangle_t getFrameRect() const override;
-  void move(point_t newCenter) override;
+  void move(point_t new_center) override;
   void move(double dx, double dy) override;
   void scale(double coefficient) override;
   point_t getCenter() const override;

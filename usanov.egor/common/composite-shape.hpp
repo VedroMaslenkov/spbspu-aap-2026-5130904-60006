@@ -80,7 +80,7 @@ public:
 
   std::size_t size() const;
   bool empty() const;
-  void reserve(std::size_t newCapacity);
+  void reserve(std::size_t new_capacity);
   void shrink();
   std::size_t capacity() const;
 

@@ -5,9 +5,14 @@
 
 #include "scaling.hpp"
 
+namespace {
+  constexpr double ZERO = 0.0;
+  constexpr double HALF = 2.0;
+}
+
 double PolyCompositeShape::getArea() const
 {
-  double total = 0.0;
+  double total = ZERO;
   for (std::size_t i = 0; i < size(); ++i) {
     total += at(i).getArea();
   }
@@ -17,24 +22,24 @@ double PolyCompositeShape::getArea() const
 rectangle_t PolyCompositeShape::getFrameRect() const
 {
   if (empty()) {
-    return rectangle_t{0.0, 0.0, point_t{0.0, 0.0}};
+    return rectangle_t{ZERO, ZERO, point_t{ZERO, ZERO}};
   }
 
-  const rectangle_t firstFrame = at(0).getFrameRect();
-  double minX = firstFrame.pos.x - firstFrame.width / 2.0;
-  double maxX = firstFrame.pos.x + firstFrame.width / 2.0;
-  double minY = firstFrame.pos.y - firstFrame.height / 2.0;
-  double maxY = firstFrame.pos.y + firstFrame.height / 2.0;
+  const rectangle_t first_frame = at(0).getFrameRect();
+  double min_x = first_frame.pos.x - first_frame.width / HALF;
+  double max_x = first_frame.pos.x + first_frame.width / HALF;
+  double min_y = first_frame.pos.y - first_frame.height / HALF;
+  double max_y = first_frame.pos.y + first_frame.height / HALF;
 
   for (std::size_t i = 1; i < size(); ++i) {
-    const rectangle_t frame = at(i).getFrameRect();
-    minX = std::min(minX, frame.pos.x - frame.width / 2.0);
-    maxX = std::max(maxX, frame.pos.x + frame.width / 2.0);
-    minY = std::min(minY, frame.pos.y - frame.height / 2.0);
-    maxY = std::max(maxY, frame.pos.y + frame.height / 2.0);
+    const rectangle_t current_frame = at(i).getFrameRect();
+    min_x = std::min(min_x, current_frame.pos.x - current_frame.width / HALF);
+    max_x = std::max(max_x, current_frame.pos.x + current_frame.width / HALF);
+    min_y = std::min(min_y, current_frame.pos.y - current_frame.height / HALF);
+    max_y = std::max(max_y, current_frame.pos.y + current_frame.height / HALF);
   }
 
-  return rectangle_t{maxX - minX, maxY - minY, point_t{(minX + maxX) / 2.0, (minY + maxY) / 2.0}};
+  return rectangle_t{max_x - min_x, max_y - min_y, point_t{(min_x + max_x) / HALF, (min_y + max_y) / HALF}};
 }
 
 point_t PolyCompositeShape::getCenter() const
@@ -42,10 +47,10 @@ point_t PolyCompositeShape::getCenter() const
   return getFrameRect().pos;
 }
 
-void PolyCompositeShape::move(point_t newCenter)
+void PolyCompositeShape::move(point_t new_center)
 {
   const point_t c = getCenter();
-  move(newCenter.x - c.x, newCenter.y - c.y);
+  move(new_center.x - c.x, new_center.y - c.y);
 }
 
 void PolyCompositeShape::move(double dx, double dy)
@@ -57,7 +62,7 @@ void PolyCompositeShape::move(double dx, double dy)
 
 void PolyCompositeShape::scale(double coefficient)
 {
-  if (!(coefficient > 0.0)) {
+  if (!(coefficient > ZERO)) {
     throw std::invalid_argument("PolyCompositeShape::scale: коэффициент должен быть положительным");
   }
   if (empty()) {

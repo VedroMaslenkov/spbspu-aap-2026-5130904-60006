@@ -427,9 +427,9 @@ bool CompositeShape::empty() const
   return items_.empty();
 }
 
-void CompositeShape::reserve(std::size_t newCapacity)
+void CompositeShape::reserve(std::size_t new_capacity)
 {
-  items_.reserve(newCapacity);
+  items_.reserve(new_capacity);
 }
 
 void CompositeShape::shrink()
