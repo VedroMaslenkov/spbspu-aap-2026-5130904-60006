@@ -2,6 +2,10 @@
 
 #include <stdexcept>
 
+namespace {
+  constexpr double HALF = 2.0;
+}
+
 Rectangle::Rectangle(point_t center, double width, double height):
   rect_{width, height, center}
 {
@@ -10,9 +14,9 @@ Rectangle::Rectangle(point_t center, double width, double height):
   }
 }
 
-Rectangle::Rectangle(point_t bottomLeft, point_t topRight):
-  rect_{topRight.x - bottomLeft.x, topRight.y - bottomLeft.y,
-      {(bottomLeft.x + topRight.x) / 2.0, (bottomLeft.y + topRight.y) / 2.0}}
+Rectangle::Rectangle(point_t bottom_left, point_t top_right):
+  rect_{top_right.x - bottom_left.x, top_right.y - bottom_left.y,
+      {(bottom_left.x + top_right.x) / HALF, (bottom_left.y + top_right.y) / HALF}}
 {
   if (!(rect_.width > 0.0) || !(rect_.height > 0.0)) {
     throw std::invalid_argument("Rectangle: правый верхний угол должен быть правее "
@@ -30,9 +34,9 @@ rectangle_t Rectangle::getFrameRect() const
   return rect_;
 }
 
-void Rectangle::move(point_t newCenter)
+void Rectangle::move(point_t new_center)
 {
-  rect_.pos = newCenter;
+  rect_.pos = new_center;
 }
 
 void Rectangle::move(double dx, double dy)

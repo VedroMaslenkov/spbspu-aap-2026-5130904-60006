@@ -12,6 +12,14 @@
 #include "../common/shape.hpp"
 
 namespace {
+  constexpr double RECT_WIDTH = 4.0;
+  constexpr double RECT_HEIGHT = 2.0;
+  constexpr double RECT_COORD = 5.0;
+  constexpr double QUAD_COORD = 4.0;
+  constexpr double POLYGON_CENTER = 10.0;
+  constexpr double POLYGON_RADIUS = 3.0;
+  constexpr double HALF = 2.0;
+  constexpr int POLYGON_VERTICES = 6;
 
   point_t centerOf(const Shape &shape)
   {
@@ -41,28 +49,28 @@ namespace {
   {
     std::cout << "--- " << title << " ---\n";
 
-    double totalArea = 0.0;
-    double minX = 0.0, maxX = 0.0, minY = 0.0, maxY = 0.0;
+    double total_area = 0.0;
+    double min_x = 0.0, max_x = 0.0, min_y = 0.0, max_y = 0.0;
 
     for (std::size_t i = 0; i < count; ++i) {
       const double area = shapes[i]->getArea();
       const rectangle_t frame = shapes[i]->getFrameRect();
-      totalArea += area;
+      total_area += area;
 
-      const double left = frame.pos.x - frame.width / 2.0;
-      const double right = frame.pos.x + frame.width / 2.0;
-      const double bottom = frame.pos.y - frame.height / 2.0;
-      const double top = frame.pos.y + frame.height / 2.0;
+      const double left = frame.pos.x - frame.width / HALF;
+      const double right = frame.pos.x + frame.width / HALF;
+      const double bottom = frame.pos.y - frame.height / HALF;
+      const double top = frame.pos.y + frame.height / HALF;
       if (i == 0) {
-        minX = left;
-        maxX = right;
-        minY = bottom;
-        maxY = top;
+        min_x = left;
+        max_x = right;
+        min_y = bottom;
+        max_y = top;
       } else {
-        minX = std::min(minX, left);
-        maxX = std::max(maxX, right);
-        minY = std::min(minY, bottom);
-        maxY = std::max(maxY, top);
+        min_x = std::min(min_x, left);
+        max_x = std::max(max_x, right);
+        min_y = std::min(min_y, bottom);
+        max_y = std::max(max_y, top);
       }
 
       std::cout << names[i] << "\n";
@@ -71,22 +79,22 @@ namespace {
                 << "\n";
     }
 
-    std::cout << "total area: " << totalArea << "\n";
-    std::cout << "total frame: (" << (minX + maxX) / 2.0 << ", " << (minY + maxY) / 2.0 << ") " << maxX - minX << " x "
-              << maxY - minY << "\n\n";
+    std::cout << "total area: " << total_area << "\n";
+    std::cout << "total frame: (" << (min_x + max_x) / HALF << ", " << (min_y + max_y) / HALF << ") " << max_x - min_x << " x "
+              << max_y - min_y << "\n\n";
   }
 
-} // namespace
+}
 
 int main()
 {
   std::cout << std::fixed << std::setprecision(3);
 
   try {
-    Rectangle rect1(point_t{0.0, 0.0}, 4.0, 2.0);
-    Rectangle rect2(point_t{-5.0, -5.0}, point_t{-1.0, -3.0});
-    Complexquad quad(point_t{0.0, 0.0}, point_t{4.0, 4.0}, point_t{4.0, 0.0}, point_t{0.0, 4.0});
-    Regular polygon(point_t{10.0, 10.0}, 6, 3.0);
+    Rectangle rect1(point_t{0.0, 0.0}, RECT_WIDTH, RECT_HEIGHT);
+    Rectangle rect2(point_t{-RECT_COORD, -RECT_COORD}, point_t{-1.0, -3.0});
+    Complexquad quad(point_t{0.0, 0.0}, point_t{QUAD_COORD, QUAD_COORD}, point_t{QUAD_COORD, 0.0}, point_t{0.0, QUAD_COORD});
+    Regular polygon(point_t{POLYGON_CENTER, POLYGON_CENTER}, POLYGON_VERTICES, POLYGON_RADIUS);
 
     Shape *shapes[] = {&rect1, &rect2, &quad, &polygon};
     const char *names[] = {"Rectangle 1", "Rectangle 2", "Complexquad", "Regular"};
