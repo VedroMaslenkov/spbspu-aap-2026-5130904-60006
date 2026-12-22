@@ -16,7 +16,7 @@ namespace {
     return a.x * b.y - a.y * b.x;
   }
 
-  bool segmentIntersection(point_t a, point_t b, point_t c, point_t d, point_t &out)
+  bool segmentIntersection(point_t a, point_t b, point_t c, point_t d, point_t& out)
   {
     const point_t ab = sub(b, a);
     const point_t cd = sub(d, c);
@@ -34,7 +34,7 @@ namespace {
     return true;
   }
 
-} // namespace
+}
 
 Complexquad::Complexquad(point_t p1, point_t p2, point_t p3, point_t p4):
   vertices_{p1, p2, p3, p4},
@@ -85,7 +85,7 @@ void Complexquad::move(point_t newCenter)
 
 void Complexquad::move(double dx, double dy)
 {
-  for (point_t &v : vertices_) {
+  for (point_t& v : vertices_) {
     v.x += dx;
     v.y += dy;
   }
@@ -98,7 +98,7 @@ void Complexquad::scale(double coefficient)
   if (!(coefficient > 0.0)) {
     throw std::invalid_argument("Complexquad::scale: коэффициент должен быть положительным");
   }
-  for (point_t &v : vertices_) {
+  for (point_t& v : vertices_) {
     v.x = center_.x + coefficient * (v.x - center_.x);
     v.y = center_.y + coefficient * (v.y - center_.y);
   }
@@ -108,3 +108,4 @@ point_t Complexquad::getCenter() const
 {
   return center_;
 }
+
