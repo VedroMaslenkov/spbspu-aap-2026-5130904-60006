@@ -15,7 +15,8 @@ Rectangle::Rectangle(point_t bottomLeft, point_t topRight):
       {(bottomLeft.x + topRight.x) / 2.0, (bottomLeft.y + topRight.y) / 2.0}}
 {
   if (!(rect_.width > 0.0) || !(rect_.height > 0.0)) {
-    throw std::invalid_argument("Rectangle: правый верхний угол должен быть правее и выше левого нижнего");
+    throw std::invalid_argument("Rectangle: правый верхний угол должен быть правее "
+                                "и выше левого нижнего");
   }
 }
 
