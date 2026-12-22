@@ -78,8 +78,11 @@ int main()
     figures.append(std::make_shared< Rectangle >(point_t{ZERO, ZERO}, RECT_WIDTH, RECT_HEIGHT));
     figures.append(std::make_shared< Rectangle >(point_t{RECT_LEFT, RECT_BOTTOM}, point_t{RECT_RIGHT, RECT_TOP}));
     figures.append(
-        std::make_shared< Complexquad >(point_t{ZERO, ZERO}, point_t{QUAD_COORD, QUAD_COORD}, point_t{QUAD_COORD, ZERO}, point_t{ZERO, QUAD_COORD}));
-    figures.preappend(std::make_shared< Regular >(point_t{POLYGON_CENTER, POLYGON_CENTER}, POLYGON_VERTICES, POLYGON_RADIUS));
+        std::make_shared< Complexquad >(
+        point_t{ZERO, ZERO}, point_t{QUAD_COORD, QUAD_COORD},
+        point_t{QUAD_COORD, ZERO}, point_t{ZERO, QUAD_COORD}));
+    figures.preappend(std::make_shared< Regular >(
+        point_t{POLYGON_CENTER, POLYGON_CENTER}, POLYGON_VERTICES, POLYGON_RADIUS));
 
     auto group = std::make_shared< PolyCompositeShape >();
     group->append(std::make_shared< Rectangle >(point_t{GROUP_RECT_X, ZERO}, GROUP_RECT_SIZE, GROUP_RECT_SIZE));
@@ -89,7 +92,8 @@ int main()
     auto outer = std::make_shared< PolyCompositeShape >();
     outer->append(group);
     outer->append(std::make_shared< Complexquad >(
-        point_t{OUTER_LEFT, ZERO}, point_t{OUTER_RIGHT, OUTER_TOP}, point_t{OUTER_RIGHT, ZERO}, point_t{OUTER_LEFT, OUTER_TOP}));
+        point_t{OUTER_LEFT, ZERO}, point_t{OUTER_RIGHT, OUTER_TOP},
+        point_t{OUTER_RIGHT, ZERO}, point_t{OUTER_LEFT, OUTER_TOP}));
     figures.append(outer);
 
     std::cout << "duplicates skipped by mergeAt: " << figures.mergeAt(0, outer) << "\n";
