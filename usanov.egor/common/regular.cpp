@@ -5,17 +5,17 @@
 #include <stdexcept>
 
 namespace {
-  constexpr double PI = 3.14159265358979323846;
-  constexpr double TWO_PI = 2.0 * PI;
-  constexpr double HALF = 2.0;
+
+  const double PI = 3.14159265358979323846;
+
 }
 
-Regular::Regular(point_t center, int vertex_count, double radius):
+Regular::Regular(point_t center, int vertexCount, double radius):
   center_(center),
-  vertex_count_(vertex_count),
+  vertexCount_(vertexCount),
   radius_(radius)
 {
-  if (vertex_count < 3) {
+  if (vertexCount < 3) {
     throw std::invalid_argument("Regular: количество углов должно быть не меньше трёх");
   }
   if (!(radius > 0.0)) {
@@ -25,33 +25,33 @@ Regular::Regular(point_t center, int vertex_count, double radius):
 
 point_t Regular::vertex(int i) const
 {
-  const double angle = TWO_PI * i / vertex_count_;
+  const double angle = 2.0 * PI * i / vertexCount_;
   return {center_.x + radius_ * std::cos(angle), center_.y + radius_ * std::sin(angle)};
 }
 
 double Regular::getArea() const
 {
-  return vertex_count_ * radius_ * radius_ * std::sin(TWO_PI / vertex_count_) / HALF;
+  return vertexCount_ * radius_ * radius_ * std::sin(2.0 * PI / vertexCount_) / 2.0;
 }
 
 rectangle_t Regular::getFrameRect() const
 {
   const point_t first = vertex(0);
-  double min_x = first.x, max_x = first.x;
-  double min_y = first.y, max_y = first.y;
-  for (int i = 1; i < vertex_count_; ++i) {
+  double minX = first.x, maxX = first.x;
+  double minY = first.y, maxY = first.y;
+  for (int i = 1; i < vertexCount_; ++i) {
     const point_t v = vertex(i);
-    min_x = std::min(min_x, v.x);
-    max_x = std::max(max_x, v.x);
-    min_y = std::min(min_y, v.y);
-    max_y = std::max(max_y, v.y);
+    minX = std::min(minX, v.x);
+    maxX = std::max(maxX, v.x);
+    minY = std::min(minY, v.y);
+    maxY = std::max(maxY, v.y);
   }
-  return {max_x - min_x, max_y - min_y, {(min_x + max_x) / HALF, (min_y + max_y) / HALF}};
+  return {maxX - minX, maxY - minY, {(minX + maxX) / 2.0, (minY + maxY) / 2.0}};
 }
 
-void Regular::move(point_t new_center)
+void Regular::move(point_t newCenter)
 {
-  center_ = new_center;
+  center_ = newCenter;
 }
 
 void Regular::move(double dx, double dy)
@@ -73,3 +73,7 @@ point_t Regular::getCenter() const
   return center_;
 }
 
+std::unique_ptr< Shape > Regular::clone() const
+{
+  return std::make_unique< Regular >(*this);
+}
