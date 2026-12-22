@@ -1,6 +1,8 @@
 #ifndef COMPLEXQUAD_HPP
 #define COMPLEXQUAD_HPP
 
+#include <memory>
+
 #include "shape.hpp"
 
 class Complexquad: public Shape {
@@ -12,8 +14,8 @@ public:
   void move(point_t new_center) override;
   void move(double dx, double dy) override;
   void scale(double coefficient) override;
-
-  point_t getCenter() const;
+  point_t getCenter() const override;
+  std::unique_ptr< Shape > clone() const override;
 
 private:
   point_t vertex(int i) const;

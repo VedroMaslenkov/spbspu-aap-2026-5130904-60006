@@ -58,3 +58,8 @@ point_t Rectangle::getCenter() const
 {
   return rect_.pos;
 }
+
+std::unique_ptr< Shape > Rectangle::clone() const
+{
+  return std::make_unique< Rectangle >(*this);
+}

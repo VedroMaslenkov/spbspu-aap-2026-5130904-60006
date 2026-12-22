@@ -5,9 +5,10 @@
 #include <stdexcept>
 
 namespace {
-  constexpr double PI = 3.14159265358979323846;
-  constexpr double TWO_PI = 2.0 * PI;
+
+  const double PI = 3.14159265358979323846;
   constexpr double HALF = 2.0;
+
 }
 
 Regular::Regular(point_t center, int vertex_count, double radius):
@@ -25,13 +26,13 @@ Regular::Regular(point_t center, int vertex_count, double radius):
 
 point_t Regular::vertex(int i) const
 {
-  const double angle = TWO_PI * i / vertex_count_;
+  const double angle = HALF * PI * i / vertex_count_;
   return {center_.x + radius_ * std::cos(angle), center_.y + radius_ * std::sin(angle)};
 }
 
 double Regular::getArea() const
 {
-  return vertex_count_ * radius_ * radius_ * std::sin(TWO_PI / vertex_count_) / HALF;
+  return vertex_count_ * radius_ * radius_ * std::sin(HALF * PI / vertex_count_) / HALF;
 }
 
 rectangle_t Regular::getFrameRect() const
@@ -73,3 +74,7 @@ point_t Regular::getCenter() const
   return center_;
 }
 
+std::unique_ptr< Shape > Regular::clone() const
+{
+  return std::make_unique< Regular >(*this);
+}
