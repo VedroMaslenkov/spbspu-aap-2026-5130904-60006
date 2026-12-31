@@ -1,9 +1,12 @@
 #include "scaling.hpp"
 
-void scaleAround(Shape& shape, point_t center, double coefficient)
-{
-  const point_t oldCenter = shape.getCenter();
-  shape.scale(coefficient);
-  shape.move(
-      point_t{center.x + coefficient * (oldCenter.x - center.x), center.y + coefficient * (oldCenter.y - center.y)});
+namespace usanov {
+  void scaleAround(Shape & shape, point_t center, double coefficient)
+  {
+    const point_t old_center = shape.getCenter();
+    shape.scale(coefficient);
+    const double x = center.x + coefficient * (old_center.x - center.x);
+    const double y = center.y + coefficient * (old_center.y - center.y);
+    shape.move(point_t{x, y});
+  }
 }

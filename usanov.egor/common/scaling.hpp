@@ -3,6 +3,8 @@
 
 #include "shape.hpp"
 
-void scaleAround(Shape& shape, point_t center, double coefficient);
+namespace usanov {
+  void scaleAround(Shape & shape, point_t center, double coefficient);
+}
 
 #endif

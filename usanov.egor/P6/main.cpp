@@ -1,5 +1,6 @@
 #include <cmath>
 #include <cstddef>
+#include <cstdlib>
 #include <iomanip>
 #include <iostream>
 #include <memory>
@@ -14,42 +15,54 @@
 #include "../common/scaling.hpp"
 #include "../common/shape.hpp"
 
+using usanov::Complexquad;
+using usanov::CompositeShape;
+using usanov::point_t;
+using usanov::PolyCompositeShape;
+using usanov::Rectangle;
+using usanov::rectangle_t;
+using usanov::Regular;
+using usanov::scaleAround;
+using usanov::Shape;
+
 namespace {
   constexpr double ZERO = 0.0;
-  constexpr double RECT_WIDTH = 4.0;
-  constexpr double RECT_HEIGHT = 2.0;
-  constexpr double RECT_LEFT = -5.0;
-  constexpr double RECT_BOTTOM = -5.0;
-  constexpr double RECT_RIGHT = -1.0;
-  constexpr double RECT_TOP = -3.0;
-  constexpr double QUAD_COORD = 4.0;
-  constexpr double POLYGON_CENTER = 10.0;
-  constexpr double POLYGON_RADIUS = 3.0;
-  constexpr int POLYGON_VERTICES = 6;
-  constexpr double GROUP_RECT_X = 20.0;
-  constexpr double GROUP_RECT_SIZE = 2.0;
-  constexpr double GROUP_REGULAR_X = 22.0;
-  constexpr int GROUP_REGULAR_VERTICES = 3;
-  constexpr double UNIT = 1.0;
+  constexpr double HALF = 2.0;
+  constexpr double RECT_W = 4.0;
+  constexpr double RECT_H = 2.0;
+  constexpr double RECT2_LEFT = -5.0;
+  constexpr double RECT2_BOTTOM = -5.0;
+  constexpr double RECT2_RIGHT = -1.0;
+  constexpr double RECT2_TOP = -3.0;
+  constexpr double QUAD_SIZE = 4.0;
+  constexpr double REG_CENTER = 10.0;
+  constexpr double REG_RADIUS = 3.0;
+  constexpr int REG_VERTICES = 6;
+  constexpr double GROUP_X = 20.0;
+  constexpr double G_SIZE = 2.0;
+  constexpr double GROUP_REG_X = 22.0;
+  constexpr int G_REG_V = 3;
+  constexpr double G_REG_R = 1.0;
   constexpr double OUTER_LEFT = -10.0;
   constexpr double OUTER_RIGHT = -6.0;
   constexpr double OUTER_TOP = 4.0;
-  constexpr double EXTRA_X = 30.0;
-  constexpr double EXTRA_Y = 30.0;
+  constexpr double EXTRA_POS = 30.0;
+  constexpr double EXTRA_SIZE = 1.0;
+  constexpr int PRECISION = 3;
 
-  void scaleAll(CompositeShape &figures, point_t center, double k)
+  void scaleAll(CompositeShape & figures, point_t center, double k)
   {
     for (std::size_t i = 0; i < figures.size(); ++i) {
       scaleAround(figures.at(i), center, k);
     }
   }
 
-  void printFigures(const char *title, const CompositeShape &figures)
+  void printFigures(const char * title, const CompositeShape & figures)
   {
-    std::cout << title << std::endl;
+    std::cout << "--- " << title << " ---\n";
     double total_area = 0.0;
     for (std::size_t i = 0; i < figures.size(); ++i) {
-      const Shape &shape = figures.at(i);
+      const Shape & shape = figures.at(i);
       const rectangle_t frame = shape.getFrameRect();
       const double area = shape.getArea();
       total_area += area;
@@ -58,7 +71,6 @@ namespace {
                 << "  frame: (" << frame.pos.x << ", " << frame.pos.y << ") " << frame.width << " x " << frame.height
                 << "\n";
     }
-
     PolyCompositeShape whole;
     whole.append(figures);
     const rectangle_t frame = whole.getFrameRect();
@@ -66,38 +78,55 @@ namespace {
               << "total frame: (" << frame.pos.x << ", " << frame.pos.y << ") " << frame.width << " x " << frame.height
               << "\n\n";
   }
-
 }
 
 int main()
 {
-  std::cout << std::fixed << std::setprecision(3);
-
+  std::cout << std::fixed << std::setprecision(PRECISION);
   try {
+    const point_t zero{ZERO, ZERO};
+    const point_t rect2_a{RECT2_LEFT, RECT2_BOTTOM};
+    const point_t rect2_b{RECT2_RIGHT, RECT2_TOP};
+    const point_t quad_b{QUAD_SIZE, QUAD_SIZE};
+    const point_t quad_c{QUAD_SIZE, ZERO};
+    const point_t quad_d{ZERO, QUAD_SIZE};
+    const point_t reg_c{REG_CENTER, REG_CENTER};
+    const point_t group_rect_c{GROUP_X, ZERO};
+    const point_t group_reg_c{GROUP_REG_X, ZERO};
+    const point_t outer_a{OUTER_LEFT, ZERO};
+    const point_t outer_b{OUTER_RIGHT, OUTER_TOP};
+    const point_t outer_c{OUTER_RIGHT, ZERO};
+    const point_t outer_d{OUTER_LEFT, OUTER_TOP};
+    const point_t extra_c{EXTRA_POS, EXTRA_POS};
+
     CompositeShape figures;
-    figures.append(std::make_shared< Rectangle >(point_t{ZERO, ZERO}, RECT_WIDTH, RECT_HEIGHT));
-    figures.append(std::make_shared< Rectangle >(point_t{RECT_LEFT, RECT_BOTTOM}, point_t{RECT_RIGHT, RECT_TOP}));
-    figures.append(std::make_shared< Complexquad >(
-        point_t{ZERO, ZERO}, point_t{QUAD_COORD, QUAD_COORD}, point_t{QUAD_COORD, ZERO}, point_t{ZERO, QUAD_COORD}));
-    figures.preappend(
-        std::make_shared< Regular >(point_t{POLYGON_CENTER, POLYGON_CENTER}, POLYGON_VERTICES, POLYGON_RADIUS));
+    figures.append(std::make_shared< Rectangle >(zero, RECT_W, RECT_H));
+    figures.append(std::make_shared< Rectangle >(rect2_a, rect2_b));
+    auto quad = std::make_shared< Complexquad >(zero, quad_b, quad_c, quad_d);
+    figures.append(quad);
+    auto reg = std::make_shared< Regular >(reg_c, REG_VERTICES, REG_RADIUS);
+    figures.preappend(reg);
 
     auto group = std::make_shared< PolyCompositeShape >();
-    group->append(std::make_shared< Rectangle >(point_t{GROUP_RECT_X, ZERO}, GROUP_RECT_SIZE, GROUP_RECT_SIZE));
-    group->append(std::make_shared< Regular >(point_t{GROUP_REGULAR_X, ZERO}, GROUP_REGULAR_VERTICES, UNIT));
+    auto grect = std::make_shared< Rectangle >(group_rect_c, G_SIZE, G_SIZE);
+    auto greg = std::make_shared< Regular >(group_reg_c, G_REG_V, G_REG_R);
+    group->append(grect);
+    group->append(greg);
     figures.append(group);
 
     auto outer = std::make_shared< PolyCompositeShape >();
     outer->append(group);
-    outer->append(std::make_shared< Complexquad >(point_t{OUTER_LEFT, ZERO}, point_t{OUTER_RIGHT, OUTER_TOP},
-        point_t{OUTER_RIGHT, ZERO}, point_t{OUTER_LEFT, OUTER_TOP}));
+    auto oq = std::make_shared< Complexquad >(outer_a, outer_b, outer_c, outer_d);
+    outer->append(oq);
     figures.append(outer);
 
-    std::cout << "duplicates skipped by mergeAt: " << figures.mergeAt(0, outer) << "\n";
+    const std::size_t skipped = figures.mergeAt(0, outer);
+    std::cout << "duplicates skipped by mergeAt: " << skipped << "\n";
 
     const CompositeShape backup(figures);
-    const CompositeShape &view = figures;
-    const CompositeShape extended = view.append(std::make_shared< Rectangle >(point_t{EXTRA_X, EXTRA_Y}, UNIT, UNIT));
+    const CompositeShape & view = figures;
+    auto extra = std::make_shared< Rectangle >(extra_c, EXTRA_SIZE, EXTRA_SIZE);
+    const CompositeShape extended = view.append(extra);
     std::cout << "figures: " << figures.size() << ", backup: " << backup.size() << ", extended: " << extended.size()
               << "\n\n";
 
@@ -108,24 +137,22 @@ int main()
     if (!(std::cin >> px >> py) || !std::isfinite(px) || !std::isfinite(py)) {
       std::cerr << "Ошибка: координаты точки должны быть "
                 << "действительными числами\n";
-      return 1;
+      return EXIT_FAILURE;
     }
 
     std::cout << "Введите коэффициент масштабирования: ";
     double k = ZERO;
-    if (!(std::cin >> k) || !std::isfinite(k) || k <= 0.0) {
+    if (!(std::cin >> k) || !std::isfinite(k) || k <= ZERO) {
       std::cerr << "Ошибка: коэффициент масштабирования должен быть "
                 << "положительным числом\n";
-      return 1;
+      return EXIT_FAILURE;
     }
 
     scaleAll(figures, point_t{px, py}, k);
-
     printFigures("After", figures);
-  } catch (const std::exception &e) {
+  } catch (const std::exception & e) {
     std::cerr << "Ошибка: " << e.what() << "\n";
-    return 1;
+    return EXIT_FAILURE;
   }
-
   return 0;
 }
